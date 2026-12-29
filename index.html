@@ -1,0 +1,2435 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMI Línea 9</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .vista {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      position: relative;
+    }
+    .vista.activa {
+      display: block;
+    }
+
+    /* Marca ALPLA CR en esquina superior izquierda del menú principal */
+    .marca-alpla {
+      position: fixed;
+      top: 20px;
+      left: 28px;
+      right: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      user-select: none;
+    }
+    .marca-alpla .logo-texto {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .marca-alpla .pais-texto {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      padding-left: 12px;
+      border-left: 2px solid #475569;
+      line-height: 1;
+    }
+
+    .menu-principal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      min-height: 70vh;
+    }
+
+    .titulo-menu {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .btn-principal {
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 36px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #f8fafc;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-principal:hover {
+      background: #0f2942;
+      transform: translateY(-2px);
+    }
+
+    .grid-parametros {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .btn-parametro {
+      padding: 24px 20px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #f8fafc;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-parametro:hover {
+      background: #0f2942;
+      transform: translateY(-2px);
+    }
+
+    .encabezado-seccion {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .barra-superior {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .btn-atras {
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #f8fafc;
+      background: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-atras:hover {
+      background: #334155;
+    }
+
+    .titulo-vista {
+      margin: 0;
+      font-size: 24px;
+      color: #f8fafc;
+    }
+
+    .panel-oscuro {
+      min-height: 360px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px;
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .contenedor-parametro {
+      margin-top: 64px;
+      min-height: 340px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+      color: #94a3b8;
+      font-size: 18px;
+    }
+  
+    .tabla-parametro {
+      width: 100%;
+      border-collapse: collapse;
+      color: #f8fafc;
+      font-size: 16px;
+    }
+    .tabla-parametro th,
+    .tabla-parametro td {
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .tabla-parametro th {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- MENÚ PRINCIPAL -->
+  <section id="menu" class="vista activa">
+    <div class="marca-alpla" aria-label="ALPLA CR">
+      <span class="logo-texto">ALPLA</span>
+      <span class="pais-texto">CR</span>
+    </div>
+    <div class="menu-principal">
+      <h1 class="titulo-menu">Monitoreo Servomotores L9</h1>
+      <button class="btn-principal" onclick="irA('sopladora')">Sopladora L9</button>
+      <button class="btn-principal" onclick="irA('etiquetadora')">Etiquetadora L9</button>
+      <button class="btn-principal" onclick="irA('avisos')">Avisos</button>
+    </div>
+  </section>
+
+
+
+
+
+
+
+  <!-- SOPLADORA L9 (SUBMENÚ DE MOTORES) -->
+  <section id="sopladora" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('menu')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Servomotores</h2>
+     </div>
+    <div class="grid-parametros">
+      <button class="btn-principal" onclick="irA('sop-m1')">Alimentador de Potencia</button>
+      <button class="btn-principal" onclick="irA('sop-m2')">Rueda de Soplado</button>
+      <button class="btn-principal" onclick="irA('sop-m3')">Entrada de Rueda de Soplado</button>
+      <button class="btn-principal" onclick="irA('sop-m4')">Salida de Rueda de Soplado</button>
+      <button class="btn-principal" onclick="irA('sop-m5')">Entrada a Cadena de Mandriles de Calentamiento</button>
+      <button class="btn-principal" onclick="irA('sop-m6')">Cadena de Mandriles de Calentamiento</button>
+      <button class="btn-principal" onclick="irA('sop-m7')">Acumulador de Energía</button>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- SOPLADORA L9 — MOTORES (7 PARÁMETROS) -->
+
+  <section id="sop-m1" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m1-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m1-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+  <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 1 -->
+
+  <section id="sop-m1-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Grado Utilización [%] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p1" class="contenedor-parametro">
+  <div>                        <script type="text/javascript">window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>                <div id="ebee1b13-f449-4d7d-aa2c-68996d038fdd" class="plotly-graph-div" style="height:380px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("ebee1b13-f449-4d7d-aa2c-68996d038fdd")) {                    Plotly.newPlot(                        "ebee1b13-f449-4d7d-aa2c-68996d038fdd",                        [{"mode":"lines+markers","name":"Grado Utilizaci\u00f3n [%] (VDF)","x":["Sep 2026","Oct 2026","Nov 2026","Dic 2026","Ene 2027"],"y":[42.5,44.1,43.8,45.2,50.0],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#f8fafc"},"title":{"text":"Sopladora L9 \u2014 Alimentador de Potencia \u2014 Grado Utilizaci\u00f3n [%] (VDF)"},"xaxis":{"title":{"text":"Mes"}},"yaxis":{"title":{"text":"Valor del par\u00e1metro"}},"paper_bgcolor":"#111827","plot_bgcolor":"#0f172a","height":380},                        {"responsive": true}                    )                };                            </script>        </div>
+  <div style="margin-top: 18px; overflow-x: auto;">
+    <table border="1" class="dataframe tabla-parametro">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mes</th>
+      <th>Grado Utilización [%] (VDF)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sep 2026</td>
+      <td>42.5</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td>44.1</td>
+    </tr>
+    <tr>
+      <td>Nov 2026</td>
+      <td>43.8</td>
+    </tr>
+    <tr>
+      <td>Dic 2026</td>
+      <td>45.2</td>
+    </tr>
+    <tr>
+      <td>Ene 2027</td>
+      <td>50.0</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</div>
+  </section>
+
+
+  <section id="sop-m1-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Corriente Salida [A] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p2" class="contenedor-parametro">
+  <div>                            <div id="e21519b6-c9a1-4a04-a2a2-e23fa428cf5e" class="plotly-graph-div" style="height:380px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("e21519b6-c9a1-4a04-a2a2-e23fa428cf5e")) {                    Plotly.newPlot(                        "e21519b6-c9a1-4a04-a2a2-e23fa428cf5e",                        [{"mode":"lines+markers","name":"Par\u00e1metro 2","x":["Sep 2026","Oct 2026","Nov 2026","Dic 2026","Ene 2027"],"y":[18.0,18.4,17.9,18.7,15.0],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#f8fafc"},"title":{"text":"Sopladora L9 \u2014 Motor 1 \u2014 Par\u00e1metro 2"},"xaxis":{"title":{"text":"Mes"}},"yaxis":{"title":{"text":"Valor del par\u00e1metro"}},"paper_bgcolor":"#111827","plot_bgcolor":"#0f172a","height":380},                        {"responsive": true}                    )                };                            </script>        </div>
+  <div style="margin-top: 18px; overflow-x: auto;">
+    <table border="1" class="dataframe tabla-parametro">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mes</th>
+      <th>Parámetro 2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sep 2026</td>
+      <td>18.0</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td>18.4</td>
+    </tr>
+    <tr>
+      <td>Nov 2026</td>
+      <td>17.9</td>
+    </tr>
+    <tr>
+      <td>Dic 2026</td>
+      <td>18.7</td>
+    </tr>
+    <tr>
+      <td>Ene 2027</td>
+      <td>15.0</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</div>
+  </section>
+
+
+  <section id="sop-m1-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Tensión del Circuito Intermedio [V] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p3" class="contenedor-parametro">
+  <div>                            <div id="1a118afb-98c6-4913-bd36-e9312337e8b4" class="plotly-graph-div" style="height:380px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("1a118afb-98c6-4913-bd36-e9312337e8b4")) {                    Plotly.newPlot(                        "1a118afb-98c6-4913-bd36-e9312337e8b4",                        [{"mode":"lines+markers","name":"Par\u00e1metro 3","x":["Sep 2026","Oct 2026","Nov 2026","Dic 2026","Ene 2027"],"y":[101.2,102.0,100.8,101.9,90.0],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#f8fafc"},"title":{"text":"Sopladora L9 \u2014 Motor 1 \u2014 Par\u00e1metro 3"},"xaxis":{"title":{"text":"Mes"}},"yaxis":{"title":{"text":"Valor del par\u00e1metro"}},"paper_bgcolor":"#111827","plot_bgcolor":"#0f172a","height":380},                        {"responsive": true}                    )                };                            </script>        </div>
+  <div style="margin-top: 18px; overflow-x: auto;">
+    <table border="1" class="dataframe tabla-parametro">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mes</th>
+      <th>Parámetro 3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sep 2026</td>
+      <td>101.2</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td>102.0</td>
+    </tr>
+    <tr>
+      <td>Nov 2026</td>
+      <td>100.8</td>
+    </tr>
+    <tr>
+      <td>Dic 2026</td>
+      <td>101.9</td>
+    </tr>
+    <tr>
+      <td>Ene 2027</td>
+      <td>90.0</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</div>
+  </section>
+
+
+  <section id="sop-m1-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Temp Disipador de Calor [°C] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p4" class="contenedor-parametro">
+  <div>                            <div id="3fb374f1-7a7d-4861-8b6e-8767bfc46645" class="plotly-graph-div" style="height:380px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("3fb374f1-7a7d-4861-8b6e-8767bfc46645")) {                    Plotly.newPlot(                        "3fb374f1-7a7d-4861-8b6e-8767bfc46645",                        [{"mode":"lines+markers","name":"Par\u00e1metro 4","x":["Sep 2026","Oct 2026","Nov 2026","Dic 2026","Ene 2027"],"y":[101.2,102.0,100.8,111.9,100.0],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#f8fafc"},"title":{"text":"Sopladora L9 \u2014 Motor 1 \u2014 Par\u00e1metro 4"},"xaxis":{"title":{"text":"Mes"}},"yaxis":{"title":{"text":"Valor del par\u00e1metro"}},"paper_bgcolor":"#111827","plot_bgcolor":"#0f172a","height":380},                        {"responsive": true}                    )                };                            </script>        </div>
+  <div style="margin-top: 18px; overflow-x: auto;">
+    <table border="1" class="dataframe tabla-parametro">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mes</th>
+      <th>Parámetro 4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sep 2026</td>
+      <td>101.2</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td>102.0</td>
+    </tr>
+    <tr>
+      <td>Nov 2026</td>
+      <td>100.8</td>
+    </tr>
+    <tr>
+      <td>Dic 2026</td>
+      <td>111.9</td>
+    </tr>
+    <tr>
+      <td>Ene 2027</td>
+      <td>100.0</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</div>
+  </section>
+
+
+  <section id="sop-m1-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Temp Capa de Barrera  [°C] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m1-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Horas Funcionamiento [h] (VDF)</h2>
+    </div>
+    <div id="grafica-sop-m1-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m1-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Grado Utilización [%] (Motor)</h2>
+    </div>
+    <div id="grafica-sop-m1-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m1-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Par de Giro [Nm] (Motor)</h2>
+    </div>
+    <div id="grafica-sop-m1-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m1-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Temperatura [°C] (Motor)</h2>
+    </div>
+    <div id="grafica-sop-m1-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m1-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Alimentador de Potencia — Horas de Funcionamiento en Mov [h] (Motor)</h2>
+    </div>
+    <div id="grafica-sop-m1-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <section id="sop-m2" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Rueda de Soplado</h2>
+    </div>
+     <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m2-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m2-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+    <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 2 -->
+
+  <section id="sop-m2-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m2-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m2-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m2-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m2-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m2-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m2-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m2-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m2-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m2-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m2-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m2-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m2-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m2-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m2-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m2-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m2-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m2-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m2-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 2 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m2-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <section id="sop-m3" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Entrada de Rueda de Soplado</h2>
+    </div>
+         <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m3-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m3-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+     <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 3 -->
+
+  <section id="sop-m3-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m3-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m3-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m3-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m3-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m3-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m3-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m3-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m3-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m3-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m3-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m3-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m3-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m3-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m3-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m3-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m3-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m3-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m3-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 3 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m3-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <section id="sop-m4" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Salida de Rueda de Soplado</h2>
+    </div>
+             <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m4-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m4-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+
+     <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 4 -->
+
+  <section id="sop-m4-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m4-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m4-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m4-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m4-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m4-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m4-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m4-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m4-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m4-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m4-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m4-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m4-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m4-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m4-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m4-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m4-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m4-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m4-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 4 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m4-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+   <section id="sop-m5" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Entrada a Cadena de Mandriles de Calentamiento</h2>
+    </div>
+             <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m5-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m5-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+    <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 5 -->
+
+  <section id="sop-m5-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m5-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m5-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m5-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m5-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m5-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m5-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m5-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m5-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m5-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m5-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m5-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m5-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m5-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m5-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m5-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m5-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m5-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m5-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 5 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m5-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+   <section id="sop-m6" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Cadena de Mandriles de Calentamiento</h2>
+    </div>
+                 <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m6-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m6-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+
+    <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 6 -->
+
+  <section id="sop-m6-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m6-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m6-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m6-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m6-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m6-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m6-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m6-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m6-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m6-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m6-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m6-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m6-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m6-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m6-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m6-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m6-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m6-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m6-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 6 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m6-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+   <section id="sop-m7" class="vista">
+    <div class="encabezado-seccion">Sopladora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('sopladora')">← Atrás</button>
+      <h2 class="titulo-vista">Sopladora L9 — Acumulador de Energía</h2>
+    </div>
+                    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('sop-m7-p1')">Grado Utilización [%] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p2')">Corriente Salida [A] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p3')">Tensión del Circuito Intermedio [V] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p4')">Temp Disipador de Calor [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p5')">Temp Capa de Barrera  [°C] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p6')">Horas Funcionamiento [h] (VDF)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p7')">Grado Utilización [%] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p8')">Par de Giro [Nm] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p9')">Temperatura [°C] (Motor)</button>
+      <button class="btn-parametro" onclick="irA('sop-m7-p10')">Horas de Funcionamiento en Mov [h] (Motor)</button>
+    </div>
+  </section>
+
+      <!-- PANTALLAS DE PARÁMETROS — SOPLADORA L9 / MOTOR 7 -->
+
+  <section id="sop-m7-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-sop-m7-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="sop-m7-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-sop-m7-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="sop-m7-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-sop-m7-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="sop-m7-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-sop-m7-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="sop-m7-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-sop-m7-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="sop-m7-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-sop-m7-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="sop-m7-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-sop-m7-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="sop-m7-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-sop-m7-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="sop-m7-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-sop-m7-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="sop-m7-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('sop-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Sopladora L9 — Motor 7 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-sop-m7-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ETIQUETADORA L9 (SUBMENÚ DE MOTORES) -->
+  <section id="etiquetadora" class="vista">
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('menu')">← Atrás</button>
+      <h2 class="titulo-vista">Etiquetadora L9 — Servomotores</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-principal" onclick="irA('eti-m1')">Alimentador de Potencia</button>
+      <button class="btn-principal" onclick="irA('eti-m2')">Acumulador de Energía de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m3')">Carrusel de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m4')">Entrada de Carrusel de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m5')">Salida de Carrusel de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m6')">Transferencia 1 en Entrada de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m7')">Transferencia 2 en Entrada de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m8')">Transferencia en Salida de Etiquetadora</button>
+      <button class="btn-principal" onclick="irA('eti-m9')">Accionamiento por Correa</button>
+    </div>
+  </section>
+
+
+
+    <!-- ETIQUETADORA L9 — MOTORES (7 PARÁMETROS) -->
+
+  <section id="eti-m1" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m1-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m1-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+ <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 1 -->
+
+  <section id="eti-m1-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m1-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m1-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m1-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m1-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m1-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m1-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m1-p4" class="contenedor-parametro">
+  <div>                            <div id="9b6a64ea-3d2d-4c30-bfbb-103eeca56fc7" class="plotly-graph-div" style="height:380px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("9b6a64ea-3d2d-4c30-bfbb-103eeca56fc7")) {                    Plotly.newPlot(                        "9b6a64ea-3d2d-4c30-bfbb-103eeca56fc7",                        [{"mode":"lines+markers","name":"Par\u00e1metro 4","x":["Sep 2026","Oct 2026","Nov 2026","Dic 2026","Ene 2027"],"y":[101.23,102.0,100.8,111.9,100.0],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#f8fafc"},"title":{"text":"Etiquetadora L9 \u2014 Motor 1 \u2014 Par\u00e1metro 4"},"xaxis":{"title":{"text":"Mes"}},"yaxis":{"title":{"text":"Valor del par\u00e1metro"}},"paper_bgcolor":"#111827","plot_bgcolor":"#0f172a","height":380},                        {"responsive": true}                    )                };                            </script>        </div>
+  <div style="margin-top: 18px; overflow-x: auto;">
+    <table border="1" class="dataframe tabla-parametro">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mes</th>
+      <th>Parámetro 4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sep 2026</td>
+      <td>101.23</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td>102.00</td>
+    </tr>
+    <tr>
+      <td>Nov 2026</td>
+      <td>100.80</td>
+    </tr>
+    <tr>
+      <td>Dic 2026</td>
+      <td>111.90</td>
+    </tr>
+    <tr>
+      <td>Ene 2027</td>
+      <td>100.00</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</div>
+  </section>
+
+
+  <section id="eti-m1-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m1-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m1-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m1-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m1-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m1-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m1-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m1-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m1-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m1-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m1-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m1')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 1 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m1-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+    <section id="eti-m2" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m2-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m2-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+   <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 2 -->
+
+  <section id="eti-m2-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m2-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m2-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m2-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m2-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m2-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m2-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m2-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m2-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m2-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m2-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m2-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m2-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m2-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m2-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m2-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m2-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m2-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m2-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m2')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 2 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m2-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+     <section id="eti-m3" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m3-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m3-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 3 -->
+
+  <section id="eti-m3-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m3-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m3-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m3-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m3-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m3-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m3-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m3-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m3-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m3-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m3-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m3-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m3-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m3-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m3-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m3-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m3-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m3-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m3-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m3')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 3 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m3-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m4" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m4-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m4-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 4 -->
+
+  <section id="eti-m4-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m4-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m4-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m4-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m4-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m4-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m4-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m4-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m4-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m4-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m4-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m4-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m4-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m4-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m4-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m4-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m4-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m4-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m4-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m4')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 4 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m4-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m5" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m5-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m5-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 5 -->
+
+  <section id="eti-m5-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m5-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m5-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m5-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m5-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m5-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m5-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m5-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m5-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m5-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m5-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m5-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m5-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m5-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m5-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m5-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m5-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m5-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m5-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m5')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 5 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m5-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m6" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m6-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m6-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 6 -->
+
+  <section id="eti-m6-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m6-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m6-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m6-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m6-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m6-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m6-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m6-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m6-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m6-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m6-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m6-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m6-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m6-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m6-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m6-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m6-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m6-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m6-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m6')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 6 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m6-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m7" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m7-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m7-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 7 -->
+
+  <section id="eti-m7-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m7-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m7-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m7-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m7-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m7-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m7-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m7-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m7-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m7-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m7-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m7-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m7-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m7-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m7-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m7-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m7-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m7-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m7-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m7')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 7 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m7-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m8" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m8-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m8-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 8 -->
+
+  <section id="eti-m8-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m8-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m8-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m8-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m8-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m8-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m8-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m8-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m8-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m8-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m8-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m8-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m8-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m8-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m8-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m8-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m8-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m8-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m8-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m8')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 8 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m8-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <section id="eti-m9" class="vista">
+    <div class="encabezado-seccion">Etiquetadora L9 — Servomotores</div>
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('etiquetadora')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9</h2>
+    </div>
+    <div class="grid-parametros">
+      <button class="btn-parametro" onclick="irA('eti-m9-p1')">Parámetro 1</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p2')">Parámetro 2</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p3')">Parámetro 3</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p4')">Parámetro 4</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p5')">Parámetro 5</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p6')">Parámetro 6</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p7')">Parámetro 7</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p8')">Parámetro 8</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p9')">Parámetro 9</button>
+      <button class="btn-parametro" onclick="irA('eti-m9-p10')">Parámetro 10</button>
+    </div>
+  </section>
+
+  <!-- PANTALLAS DE PARÁMETROS — ETIQUETADORA L9 / MOTOR 9 -->
+
+  <section id="eti-m9-p1" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 1</h2>
+    </div>
+    <div id="grafica-eti-m9-p1" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 1.</div>
+  </section>
+
+
+  <section id="eti-m9-p2" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 2</h2>
+    </div>
+    <div id="grafica-eti-m9-p2" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 2.</div>
+  </section>
+
+
+  <section id="eti-m9-p3" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 3</h2>
+    </div>
+    <div id="grafica-eti-m9-p3" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 3.</div>
+  </section>
+
+
+  <section id="eti-m9-p4" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 4</h2>
+    </div>
+    <div id="grafica-eti-m9-p4" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 4.</div>
+  </section>
+
+
+  <section id="eti-m9-p5" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 5</h2>
+    </div>
+    <div id="grafica-eti-m9-p5" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 5.</div>
+  </section>
+
+
+  <section id="eti-m9-p6" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 6</h2>
+    </div>
+    <div id="grafica-eti-m9-p6" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 6.</div>
+  </section>
+
+
+  <section id="eti-m9-p7" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 7</h2>
+    </div>
+    <div id="grafica-eti-m9-p7" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 7.</div>
+  </section>
+
+
+   <section id="eti-m9-p8" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 8</h2>
+    </div>
+    <div id="grafica-eti-m9-p8" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 8.</div>
+  </section>
+
+
+   <section id="eti-m9-p9" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 9</h2>
+    </div>
+    <div id="grafica-eti-m9-p9" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 9.</div>
+  </section>
+
+
+   <section id="eti-m9-p10" class="vista">
+    <div style="position: fixed; top: 20px; left: 24px; right: 24px; display: flex; align-items: center; gap: 16px;">
+      <button class="btn-atras" onclick="irA('eti-m9')">← Atrás</button>
+      <h2 class="titulo-vista" style="margin: 0;">Etiquetadora L9 — Motor 9 — Parámetro 10</h2>
+    </div>
+    <div id="grafica-eti-m9-p10" class="contenedor-parametro">Aquí irá la gráfica/datos de Excel para Parámetro 10.</div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- AVISOS -->
+  <section id="avisos" class="vista">
+    <div class="barra-superior">
+      <button class="btn-atras" onclick="irA('menu')">← Atrás</button>
+      <h2 class="titulo-vista">Avisos</h2>
+    </div>
+    <div class="panel-oscuro">Pantalla base oscura — Avisos.</div>
+  </section>
+
+  <script>
+    function irA(idVista) {
+      document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+      document.getElementById(idVista).classList.add('activa');
+    }
+  </script>
+
+</body>
+</html>
